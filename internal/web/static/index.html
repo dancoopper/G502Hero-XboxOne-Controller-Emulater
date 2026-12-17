@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G502 Hero → Xbox One Controller Mapper</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">G502 → XBOX</div>
+      <div>
+        <h1>G502 Hero Controller Interface</h1>
+        <p class="subtitle">Linux evdev → uinput Virtual Xbox One Gamepad</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div id="status-pill" class="status-pill stopped">
+        <span class="dot"></span>
+        <span id="status-text">Stopped</span>
+      </div>
+      <div id="shift-pill" class="shift-pill hidden">SHIFT LAYER ACTIVE</div>
+      <button id="btn-grab" class="btn btn-secondary" disabled title="Exclusively grab mouse so clicks don't hit desktop windows">
+        Grab Mouse: OFF
+      </button>
+      <button id="btn-toggle-run" class="btn btn-primary">
+        Start Virtual Xbox
+      </button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <main class="layout">
+    <!-- LEFT COLUMN: Visualizers + Bindings -->
+    <section class="main-col">
+      <!-- Visualizers Card -->
+      <div class="card visualizer-card">
+        <div class="card-header">
+          <div class="layer-tabs" role="tablist">
+            <button class="tab active" data-layer="base" role="tab">Base Layer (Layer 1)</button>
+            <button class="tab" data-layer="shift" role="tab">Shift Layer (Layer 2)</button>
+          </div>
+          <div class="vis-tools">
+            <label class="toggle-inline" title="Click buttons on the G502 diagram to fire simulated presses">
+              <input type="checkbox" id="chk-click-test" />
+              <span>Click G502 to Test</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="visualizer-grid">
+          <!-- Logitech G502 Hero Interactive SVG -->
+          <div class="vis-pane">
+            <div class="vis-label">Logitech G502 Hero <span class="hint">(click button to select or test)</span></div>
+            <svg id="g502-svg" viewBox="0 0 260 360" class="hw-svg" aria-label="Logitech G502 Hero diagram">
+              <!-- Mouse body silhouette -->
+              <path d="M88,36 C105,22 155,22 172,36 C194,54 204,105 202,175 C200,255 186,322 146,334 C112,344 74,322 64,268 C58,236 52,212 46,192 C42,176 48,150 62,135 C66,95 72,52 88,36 Z"
+                    class="mouse-body" />
+              <!-- Subtle center seam -->
+              <line x1="130" y1="30" x2="130" y2="155" class="mouse-seam" />
+
+              <!-- G1 Left Click -->
+              <path id="g502-lmb" data-input="BTN_LEFT" class="hw-btn"
+                    d="M88,38 C102,28 118,26 127,26 L127,138 L70,138 C72,96 76,56 88,38 Z" />
+              <text x="98" y="88" class="svg-tag">LMB</text>
+              <text id="lbl-BTN_LEFT" x="98" y="103" class="svg-map"></text>
+
+              <!-- G2 Right Click -->
+              <path id="g502-rmb" data-input="BTN_RIGHT" class="hw-btn"
+                    d="M133,26 C146,26 160,29 172,38 C186,52 194,92 195,138 L133,138 Z" />
+              <text x="164" y="88" class="svg-tag">RMB</text>
+              <text id="lbl-BTN_RIGHT" x="164" y="103" class="svg-map"></text>
+
+              <!-- G8 Index Front (DPI Up) -->
+              <rect id="g502-g8" data-input="BTN_TASK" x="58" y="64" width="22" height="24" rx="5" class="hw-btn" />
+              <text x="69" y="80" class="svg-tag-sm">G8</text>
+
+              <!-- G7 Index Rear (DPI Down) -->
+              <rect id="g502-g7" data-input="BTN_BACK" x="55" y="93" width="22" height="24" rx="5" class="hw-btn" />
+              <text x="66" y="109" class="svg-tag-sm">G7</text>
+
+              <!-- Scroll Wheel Up -->
+              <path id="g502-wheel-up" data-input="WHEEL_UP" class="hw-btn hw-wheel"
+                    d="M122,48 L138,48 L138,66 L122,66 Z" />
+              <text x="130" y="60" class="svg-tag-xs">▲</text>
+
+              <!-- Middle Click -->
+              <rect id="g502-mmb" data-input="BTN_MIDDLE" x="121" y="68" width="18" height="28" rx="4" class="hw-btn" />
+              <text x="130" y="85" class="svg-tag-xs">G3</text>
+
+              <!-- Scroll Wheel Down -->
+              <path id="g502-wheel-down" data-input="WHEEL_DOWN" class="hw-btn hw-wheel"
+                    d="M122,98 L138,98 L138,116 L122,116 Z" />
+              <text x="130" y="110" class="svg-tag-xs">▼</text>
+
+              <!-- Scroll Tilt Left / Right -->
+              <polygon id="g502-wheel-left" data-input="WHEEL_LEFT" points="118,74 109,82 118,90" class="hw-btn hw-wheel" />
+              <polygon id="g502-wheel-right" data-input="WHEEL_RIGHT" points="142,74 151,82 142,90" class="hw-btn hw-wheel" />
+
+              <!-- G9 Profile Cycle -->
+              <rect id="g502-g9" data-input="KEY_F13" x="120" y="142" width="20" height="22" rx="4" class="hw-btn" />
+              <text x="130" y="157" class="svg-tag-xs">G9</text>
+
+              <!-- G5 Thumb Forward -->
+              <rect id="g502-g5" data-input="BTN_EXTRA" x="45" y="146" width="22" height="32" rx="6" class="hw-btn" />
+              <text x="56" y="166" class="svg-tag-sm">G5</text>
+
+              <!-- G4 Thumb Back -->
+              <rect id="g502-g4" data-input="BTN_SIDE" x="45" y="184" width="22" height="32" rx="6" class="hw-btn" />
+              <text x="56" y="204" class="svg-tag-sm">G4</text>
+
+              <!-- Sniper / DPI Shift Thumb Button -->
+              <polygon id="g502-sniper" data-input="BTN_FORWARD" points="32,166 43,158 43,190 32,182" class="hw-btn" />
+              <text x="20" y="178" class="svg-tag-xs">SNP</text>
+
+              <!-- Decorative G logo on palm rest -->
+              <text x="132" y="255" class="g-logo">G</text>
+              <text x="132" y="278" class="svg-hint">HERO 25K</text>
+            </svg>
+          </div>
+
+          <!-- Xbox One Controller Live Output SVG -->
+          <div class="vis-pane">
+            <div class="vis-label">Virtual Xbox One Output <span class="hint">(live uinput state)</span></div>
+            <svg id="xbox-svg" viewBox="0 0 380 265" class="hw-svg" aria-label="Xbox One Controller live output">
+              <!-- Triggers (LT / RT) -->
+              <g>
+                <rect x="64" y="12" width="58" height="22" rx="6" class="xb-trigger-bg" />
+                <rect id="xb-lt-fill" x="64" y="12" width="0" height="22" rx="6" class="xb-trigger-fill" />
+                <rect id="xb-lt" x="64" y="12" width="58" height="22" rx="6" class="xb-outline" />
+                <text x="93" y="27" class="svg-tag-sm">LT</text>
+
+                <rect x="258" y="12" width="58" height="22" rx="6" class="xb-trigger-bg" />
+                <rect id="xb-rt-fill" x="258" y="12" width="0" height="22" rx="6" class="xb-trigger-fill" />
+                <rect id="xb-rt" x="258" y="12" width="58" height="22" rx="6" class="xb-outline" />
+                <text x="287" y="27" class="svg-tag-sm">RT</text>
+              </g>
+
+              <!-- Bumpers (LB / RB) -->
+              <rect id="xb-lb" x="56" y="40" width="74" height="18" rx="8" class="xb-btn" />
+              <text x="93" y="53" class="svg-tag-sm">LB</text>
+
+              <rect id="xb-rb" x="250" y="40" width="74" height="18" rx="8" class="xb-btn" />
+              <text x="287" y="53" class="svg-tag-sm">RB</text>
+
+              <!-- Controller shell -->
+              <path d="M72,62 C110,54 270,54 308,62 C340,70 356,115 352,175 C348,225 322,250 296,244 C272,238 258,200 238,192 L142,192 C122,200 108,238 84,244 C58,250 32,225 28,175 C24,115 40,70 72,62 Z"
+                    class="xbox-body" />
+
+              <!-- Center Menu / Guide / View -->
+              <circle id="xb-guide" cx="190" cy="96" r="15" class="xb-btn xb-guide" />
+              <text x="190" y="100" class="svg-tag-sm">X</text>
+
+              <rect id="xb-view" x="143" y="108" width="24" height="14" rx="7" class="xb-btn" />
+              <text x="155" y="119" class="svg-tag-xs">VIEW</text>
+
+              <rect id="xb-menu" x="213" y="108" width="24" height="14" rx="7" class="xb-btn" />
+              <text x="225" y="119" class="svg-tag-xs">MENU</text>
+
+              <!-- Left Analog Stick -->
+              <circle cx="96" cy="116" r="28" class="xb-stick-well" />
+              <circle id="xb-ls" cx="96" cy="116" r="14" class="xb-stick-knob" />
+              <text x="96" y="120" class="svg-tag-xs">LS</text>
+
+              <!-- Right Analog Stick -->
+              <circle cx="242" cy="160" r="28" class="xb-stick-well" />
+              <circle id="xb-rs" cx="242" cy="160" r="14" class="xb-stick-knob" />
+              <text x="242" y="164" class="svg-tag-xs">RS</text>
+
+              <!-- D-Pad -->
+              <g class="xb-dpad">
+                <rect id="xb-dpad-up" x="131" y="136" width="16" height="18" rx="3" class="xb-btn" />
+                <rect id="xb-dpad-down" x="131" y="168" width="16" height="18" rx="3" class="xb-btn" />
+                <rect id="xb-dpad-left" x="115" y="152" width="18" height="16" rx="3" class="xb-btn" />
+                <rect id="xb-dpad-right" x="145" y="152" width="18" height="16" rx="3" class="xb-btn" />
+                <rect x="131" y="152" width="16" height="16" class="xb-dpad-center" />
+              </g>
+
+              <!-- ABXY Face Buttons -->
+              <circle id="xb-y" cx="288" cy="92" r="13" class="xb-btn xb-face-y" />
+              <text x="288" y="96" class="svg-tag">Y</text>
+
+              <circle id="xb-x" cx="264" cy="115" r="13" class="xb-btn xb-face-x" />
+              <text x="264" y="119" class="svg-tag">X</text>
+
+              <circle id="xb-b" cx="312" cy="115" r="13" class="xb-btn xb-face-b" />
+              <text x="312" y="119" class="svg-tag">B</text>
+
+              <circle id="xb-a" cx="288" cy="138" r="13" class="xb-btn xb-face-a" />
+              <text x="288" y="142" class="svg-tag">A</text>
+            </svg>
+
+            <div class="stick-readout">
+              <span>LS: <code id="readout-ls">0, 0</code></span>
+              <span>RS: <code id="readout-rs">0, 0</code></span>
+              <span>LT/RT: <code id="readout-tr">0 / 0</code></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Button Remapping Table Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="bindings-title">Base Layer Bindings</h2>
+            <p class="card-sub">Remap any G502 mouse button, scroll direction, or onboard keyboard key to an Xbox control.</p>
+          </div>
+          <div class="header-actions">
+            <button id="btn-learn-add" class="btn btn-accent">Capture G502 Button</button>
+            <button id="btn-add-row" class="btn btn-secondary">+ Add Row</button>
+          </div>
+        </div>
+
+        <div id="learn-banner" class="learn-banner hidden">
+          <span class="pulse-dot"></span>
+          <span>Listening... Press any button or scroll wheel direction on your G502 Hero.</span>
+          <button id="btn-learn-cancel" class="btn btn-sm btn-secondary">Cancel</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="bindings-table">
+            <thead>
+              <tr>
+                <th>G502 Input</th>
+                <th>Xbox Control / Action</th>
+                <th>Mode</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bindings-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card-footer">
+          <label class="inline-field">
+            <span>Scroll Pulse (ms)</span>
+            <input type="number" id="input-scroll-pulse" min="20" max="500" step="10" value="90" />
+          </label>
+          <div class="footer-right">
+            <span id="dirty-indicator" class="dirty-badge hidden">Unsaved changes</span>
+            <button id="btn-apply-save" class="btn btn-primary">Apply &amp; Save Profile</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Devices, Stick Tuning, Profiles, Live Monitor -->
+    <aside class="side-col">
+      <!-- Devices Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Input Devices</h2>
+          <button id="btn-refresh-devices" class="btn btn-sm btn-secondary">Refresh</button>
+        </div>
+        <div id="uinput-status" class="uinput-box"></div>
+        <div id="device-list" class="device-list"></div>
+        <label class="toggle-row">
+          <input type="checkbox" id="chk-sim-mode" />
+          <span>Simulation Mode (test UI without <code>/dev/uinput</code>)</span>
+        </label>
+      </div>
+
+      <!-- Mouse Optical Sensor -> Stick Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 id="stick-title">Optical Sensor → Stick (Base)</h2>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Target Stick</span>
+            <select id="stick-target">
+              <option value="NONE">Disabled</option>
+              <option value="LEFT_STICK">Left Stick (Movement)</option>
+              <option value="RIGHT_STICK">Right Stick (Camera / Aim)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Response Mode</span>
+            <select id="stick-mode">
+              <option value="velocity">Velocity (Spring Return)</option>
+              <option value="deflection">Deflection (Virtual Stick)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Sensitivity: <strong id="val-sens">1.40</strong></span>
+            <input type="range" id="stick-sens" min="0.2" max="4.0" step="0.05" value="1.4" />
+          </label>
+
+          <label class="field">
+            <span>Spring Decay: <strong id="val-decay">0.22</strong></span>
+            <input type="range" id="stick-decay" min="0.05" max="0.8" step="0.02" value="0.22" />
+          </label>
+
+          <label class="field">
+            <span>Deadzone: <strong id="val-deadzone">0.04</strong></span>
+            <input type="range" id="stick-deadzone" min="0.00" max="0.30" step="0.01" value="0.04" />
+          </label>
+
+          <div class="check-pair">
+            <label><input type="checkbox" id="stick-inv-x" /> Invert X</label>
+            <label><input type="checkbox" id="stick-inv-y" /> Invert Y</label>
+          </div>
+        </div>
+
+        <div id="sim-pad" class="sim-pad" title="Drag inside to test mouse-to-stick response">
+          <span>Drag here to test mouse → stick</span>
+        </div>
+      </div>
+
+      <!-- Profiles Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Profiles</h2>
+          <div class="btn-group">
+            <button id="btn-export-profile" class="btn btn-sm btn-secondary">Export</button>
+            <label class="btn btn-sm btn-secondary file-btn">
+              Import
+              <input type="file" id="input-import-profile" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Active Profile</span>
+            <select id="profile-select"></select>
+          </label>
+          <label class="field">
+            <span>Profile Name</span>
+            <input type="text" id="profile-name" placeholder="My G502 Profile" />
+          </label>
+          <p id="profile-desc" class="card-sub"></p>
+          <div class="btn-row">
+            <button id="btn-new-profile" class="btn btn-sm btn-secondary">Save As New</button>
+            <button id="btn-delete-profile" class="btn btn-sm btn-danger">Reset / Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Event Log Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Live Event Monitor</h2>
+          <button id="btn-clear-log" class="btn btn-sm btn-secondary">Clear</button>
+        </div>
+        <div id="event-log" class="event-log">
+          <div class="log-empty">Start the remapper to inspect live G502 → Xbox events.</div>
+        </div>
+      </div>
+
+      <!-- Linux G502 Setup Tips -->
+      <details class="card help-card">
+        <summary>Linux Setup &amp; G502 Extra Buttons (Piper) Guide</summary>
+        <div class="help-body">
+          <p><strong>1. Non-root permissions:</strong> Run <code>sudo ./scripts/setup-udev.sh</code> once and re-login so your user can read <code>/dev/input/event*</code> and write <code>/dev/uinput</code>.</p>
+          <p><strong>2. Unlocking G7, G8, G9 &amp; Sniper buttons:</strong> By default, G502 onboard memory handles DPI buttons in hardware. Install <strong>Piper</strong> (<code>sudo apt install piper</code> or <code>pacman -S piper</code>) and map G7/G8/Sniper/G9 to Mouse Buttons 6–8 or <code>F13</code>–<code>F16</code>. Then select both G502 evdev nodes above and use <em>Capture G502 Button</em>!</p>
+          <p><strong>3. Safety Ungrab:</strong> When <em>Grab Mouse</em> is ON, hold <strong>Left + Right + Middle Click</strong> together for 1.5 seconds to immediately release the mouse back to your desktop.</p>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
